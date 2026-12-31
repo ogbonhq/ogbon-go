@@ -26,7 +26,7 @@ import (
 )
 
 // Version is this SDK's version.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // DefaultBaseURL is Ogbon's API.
 const DefaultBaseURL = "https://api.ogbon.com/v1"
@@ -93,6 +93,9 @@ func (c *Client) Verdict(ctx context.Context, p VerdictParams) (*Verdict, error)
 	put(body, "card_hash", p.CardHash)
 	if p.Params != nil {
 		body["params"] = p.Params
+	}
+	if links := scrambleLinks(p.Links, c.secretKey); len(links) > 0 {
+		body["links"] = links
 	}
 
 	raw, err := c.post(ctx, "/protect/verdicts", body)

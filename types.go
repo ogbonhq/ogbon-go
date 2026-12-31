@@ -87,8 +87,12 @@ type VerdictParams struct {
 	UserAgent string
 	// Params are the details being approved, checked against a passkey proof.
 	Params any
-	// CardHash is a card's BIN or your own card fingerprint, for spotting card testing.
+	// CardHash is a fingerprint that is unique to one card, such as your payment provider's. Never the card number.
 	CardHash string
+	// Links says who the request is about, such as {"phone": "+234 801 000 0001"} or {"student_number": "ST-113"}. Up to
+	// five, with names you choose. Ogbon uses them to link the devices behind one attack. Each value is scrambled with
+	// your secret key before it is sent, so Ogbon can match values but never sees them.
+	Links map[string]string
 }
 
 // CheckParams is VerdictParams for Check.
