@@ -160,6 +160,29 @@ func TestVerdictSendsTheRequestAndMapsTheAnswer(t *testing.T) {
 	}
 }
 
+func TestLinksAreScrambledBeforeTheyLeaveTheServer(t *testing.T) {
+	f := newFake(t)
+	c, err := NewClient(testSecret, WithBaseURL(f.URL+"/v1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := map[string]string{"phone": "+234 (801) 000-0001", "student_number": " ST-113  É ", "promo_code": ""}
+	if _, err := c.Verdict(context.Background(), VerdictParams{Token: "otk_1", Links: links}); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := json.Marshal(f.requests[0]["links"])
+	want := `{"phone":"ab9fbad1473659f0e8dd42c06cd67ce0a32e160a118f26df2d626f57824de9e2","student_number":"dbfc7e51662cb7ec22debbc33179a40ca5213dc9bd9ee3715712b1014fd39bc5"}`
+	if string(got) != want {
+		t.Fatalf("links = %s, want %s", got, want)
+	}
+	if _, err := c.Verdict(context.Background(), VerdictParams{Token: "otk_1", Links: map[string]string{"phone": " "}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, sent := f.requests[1]["links"]; sent {
+		t.Fatal("empty links were sent")
+	}
+}
+
 func TestVerdictErrors(t *testing.T) {
 	f := newFake(t)
 	bad, _ := NewClient("ogb_sec_test_wrong", WithBaseURL(f.URL+"/v1"))

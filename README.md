@@ -64,6 +64,18 @@ body, _ := io.ReadAll(r.Body)
 event, err := ogbon.VerifyWebhook(body, r.Header.Get(ogbon.SignatureHeader), os.Getenv("OGBON_WEBHOOK_SECRET"), 0)
 ```
 
+## Link the devices behind one attack
+
+Pass `Links` with a number that says who someone is, such as a phone, student or application number. Ogbon uses it to find
+the other devices in the same attack. The value is scrambled with your secret key before it leaves your server, so Ogbon
+can match it but not read it. [Read the guide](https://ogbon.com/docs/guides/linking).
+
+```go
+client.Check(ctx, ogbon.CheckParams{VerdictParams: ogbon.VerdictParams{
+	Token: token, Action: "signup", Email: email, IP: ip, Links: map[string]string{"phone": phone},
+}})
+```
+
 ## Testing
 
 With a test secret key (`ogb_sec_test_...`), emails containing `+block@` get `block` and emails containing
